@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>관리자 로그인 · 창업지원 알림판 (교육용 가상)</title>
+<link rel="stylesheet" href="style.css">
+<script src="data.js"></script>
+<script src="common.js"></script>
+</head>
+<body>
+<script>header('admin');</script>
+<main class="wrap">
+  <h1>관리자 로그인</h1>
+  <p class="sub">식당 등록과 등록 목록은 로그인한 뒤에 볼 수 있습니다. 실습용 계정은 교안에 있습니다.</p>
+  <div class="card" style="max-width:420px">
+    <div id="msg"></div>
+    <form id="f" autocomplete="off">
+      <div class="row"><label for="uid">아이디</label><input id="uid" name="uid"></div>
+      <div class="row"><label for="upw">비밀번호</label><input id="upw" name="upw" type="password"></div>
+      <button type="submit">로그인</button>
+    </form>
+  </div>
+</main>
+<script>
+  // 실습용 가짜 로그인: 화면에서 아이디 · 비밀번호만 비교한다. 실제 보안 기능이 아니다.
+  const next = new URLSearchParams(location.search).get('next') || 'admin.html';
+  if (isLoggedIn()) document.getElementById('msg').innerHTML = '<p class="msg ok">이미 로그인되어 있습니다. <a href="admin.html">식당 등록으로</a></p>';
+  document.getElementById('f').addEventListener('submit', e => {
+    e.preventDefault();
+    if (uid.value.trim() === ADMIN_ID && upw.value === ADMIN_PW) {
+      sessionStorage.setItem(KEY_LOGIN, '1');
+      location.href = /^[\w.-]+\.html$/.test(next) ? next : 'admin.html';
+    } else {
+      document.getElementById('msg').innerHTML = '<p class="msg err">아이디 또는 비밀번호가 맞지 않습니다.</p>';
+    }
+  });
+</script>
+</body>
+</html>

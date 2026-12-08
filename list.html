@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>등록 목록 · 창업지원 알림판 (교육용 가상)</title>
+<link rel="stylesheet" href="style.css">
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>requireLogin();</script>
+</head>
+<body>
+<script>header('list');</script>
+<main class="wrap">
+  <h1>등록 목록</h1>
+  <p class="sub" id="summary"></p>
+  <table>
+    <thead><tr><th>번호</th><th>상호</th><th>업종</th><th>지역</th><th>전화번호</th><th>직원 수</th><th>계약일</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="muted" style="margin-top:18px">등록 내용은 지금 쓰는 브라우저 안에만 저장됩니다. 다른 브라우저나 다른 사람에게는 보이지 않습니다.</p>
+  <button type="button" class="ghost" onclick="if(confirm('직접 등록한 식당을 모두 지우고 처음 상태로 돌립니다. 계속할까요?')){resetRestaurants();location.reload();}">처음 상태로 되돌리기</button>
+</main>
+<script>
+  const all = allRestaurants();
+  document.getElementById('summary').textContent = `등록된 식당 ${all.length}곳`;
+  document.getElementById('rows').innerHTML = all.map((r, i) => `
+    <tr><td>${i + 1}</td><td>${esc(r.name)}</td><td>${esc(r.type)}</td><td>${esc(r.area)}</td><td>${esc(r.phone)}</td><td>${esc(r.staff)}</td><td>${esc(r.date)}</td></tr>`).join('');
+</script>
+</body>
+</html>

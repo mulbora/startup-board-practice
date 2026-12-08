@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>공고 목록 · 창업지원 알림판 (교육용 가상)</title>
+<link rel="stylesheet" href="style.css">
+<script src="data.js"></script>
+<script src="common.js"></script>
+</head>
+<body>
+<script>header('notice');</script>
+<main class="wrap">
+  <h1>지원사업 공고 목록</h1>
+  <p class="sub" id="summary"></p>
+  <table>
+    <thead><tr><th>번호</th><th>사업명</th><th>주관 기관</th><th>지원 대상</th><th>지원 금액</th><th>마감일</th><th>게시일</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="pager" id="pager"></div>
+  <p class="foot">창업지원 알림판은 교육용 가상 사이트입니다.</p>
+</main>
+<script>
+  const list = visibleNotices();
+  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  let page = parseInt(new URLSearchParams(location.search).get('page') || '1', 10);
+  if (!(page >= 1 && page <= pages)) page = 1;
+  const shown = list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  document.getElementById('summary').textContent = `전체 ${list.length}건 · ${page} / ${pages}쪽`;
+  document.getElementById('rows').innerHTML = shown.map(n => `
+    <tr><td>${n.id}</td><td><a href="notice.html?id=${n.id}">${esc(n.title)}</a></td><td>${esc(n.org)}</td>
+    <td>${esc(n.target)}</td><td>${esc(n.amount)}</td><td class="d">${n.end}</td><td class="d">${n.posted}</td></tr>`).join('');
+  let p = '';
+  if (page > 1) p += `<a href="index.html?page=${page - 1}">이전</a>`;
+  for (let i = 1; i <= pages; i++) p += i === page ? `<span class="cur">${i}</span>` : `<a href="index.html?page=${i}">${i}</a>`;
+  if (page < pages) p += `<a href="index.html?page=${page + 1}">다음 쪽</a>`;
+  document.getElementById('pager').innerHTML = p;
+</script>
+</body>
+</html>

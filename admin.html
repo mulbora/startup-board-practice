@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>식당 등록 · 창업지원 알림판 (교육용 가상)</title>
+<link rel="stylesheet" href="style.css">
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>requireLogin();</script>
+</head>
+<body>
+<script>header('admin');</script>
+<main class="wrap">
+  <h1>식당 등록</h1>
+  <p class="sub">새로 계약한 식당을 한 곳씩 등록합니다. 저장한 뒤에는 <a href="list.html">등록 목록</a>에서 확인하세요.</p>
+  <div class="card" style="max-width:520px">
+    <div id="msg"></div>
+    <form id="f" autocomplete="off" novalidate>
+      <div class="row"><label for="name">상호</label><input id="name" name="name"></div>
+      <div class="row"><label for="type">업종</label>
+        <select id="type" name="type"><option value="">선택</option><option>한식</option><option>분식</option><option>중식</option><option>일식</option><option>양식</option><option>카페</option><option>기타</option></select></div>
+      <div class="row"><label for="area">지역 (서울)</label>
+        <select id="area" name="area"><option value="">선택</option><option>마포구</option><option>성동구</option><option>영등포구</option><option>용산구</option><option>중구</option><option>종로구</option><option>강남구</option><option>송파구</option><option>기타</option></select></div>
+      <div class="row"><label for="phone">전화번호</label><input id="phone" name="phone" placeholder="02-123-4567">
+        <div class="hint">지역번호-국번-번호 (예: 02-123-4567, 02-1234-5678)</div><div class="err-text" id="phoneErr"></div></div>
+      <div class="row"><label for="staff">직원 수</label><input id="staff" name="staff" inputmode="numeric" placeholder="숫자만"></div>
+      <div class="row"><label for="date">계약일</label><input id="date" name="date" placeholder="2026-12-01"></div>
+      <button type="submit" id="save">저장</button>
+    </form>
+  </div>
+</main>
+<script>
+  const PHONE = /^0\d{1,2}-\d{3,4}-\d{4}$/;
+  const f = document.getElementById('f'), msg = document.getElementById('msg'), pe = document.getElementById('phoneErr');
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    pe.textContent = '';
+    const v = id => document.getElementById(id).value.trim();
+    const r = { name: v('name'), type: v('type'), area: v('area'), phone: v('phone'), staff: v('staff'), date: v('date') };
+    const empty = Object.entries(r).filter(([k, v]) => !v).map(([k]) => ({ name: '상호', type: '업종', area: '지역', phone: '전화번호', staff: '직원 수', date: '계약일' }[k]));
+    if (empty.length) { msg.innerHTML = `<p class="msg err">저장하지 못했습니다. 비어 있는 칸: ${empty.join(', ')}</p>`; return; }
+    if (!PHONE.test(r.phone)) {
+      pe.textContent = '전화번호 형식이 올바르지 않습니다.';
+      msg.innerHTML = '<p class="msg err">저장하지 못했습니다. 전화번호 형식을 확인하세요.</p>';
+      return;
+    }
+    r.staff = parseInt(r.staff, 10) || r.staff;
+    saveRestaurant(r);
+    msg.innerHTML = `<p class="msg ok">「${esc(r.name)}」을(를) 저장했습니다.</p>`;
+    f.reset();
+  });
+</script>
+</body>
+</html>
